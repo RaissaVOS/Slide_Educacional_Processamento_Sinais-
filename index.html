@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Técnicas Instrumentais e Pré-processamento de Sinais</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+</head>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    let currentSlide = 0;
+    const slides = document.querySelectorAll(".slide");
+
+    function showSlide(index) {
+        slides.forEach(slide => slide.classList.remove("active"));
+        slides[index].classList.add("active");
+        updateCounter();
+    }
+
+    function nextSlide() {
+        if (currentSlide < slides.length - 1) {
+            currentSlide++;
+            showSlide(currentSlide);
+        }
+    }
+
+    function prevSlide() {
+        if (currentSlide > 0) {
+            currentSlide--;
+            showSlide(currentSlide);
+        }
+    }
+
+    function updateCounter() {
+        const counter = document.getElementById("slideNumber");
+        if (counter) {
+            counter.innerText = `Slide ${currentSlide + 1} de ${slides.length}`;
+        }
+    }
+
+    // Deixa as funções visíveis para os botões
+    window.nextSlide = nextSlide;
+    window.prevSlide = prevSlide;
+
+    // Teclado
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") nextSlide();
+        if (e.key === "ArrowLeft") prevSlide();
+    });
+
+    updateCounter();
+});
+</script>
+  <div class="navigation">
+    <button onclick="prevSlide()">◀ Anterior</button>
+    <span id="slideNumber"></span>
+    <button onclick="nextSlide()">Próximo ▶</button>
+</div>
+<body>
+    <div class="presentation">
+        <!-- Slide 1: Título -->
+        <section class="slide active" id="slide1">
+            <h1>Técnicas Instrumentais de Análises</h1>
+            <h2>e Pré-processamento de Sinais</h2>
+            <div class="subtitle">
+                <p>Do dado bruto ao insight químico</p>
+                <p class="small-text">Cromatografia • Espectroscopia • Imagens • Metadados</p>
+            </div>
+            <div class="icons">
+                <span>📊</span>
+                <span>🔬</span>
+                <span>📈</span>
+                <span>🖼️</span>
+            </div>
+        </section>
+
+        <!-- Slide 2: Visão Geral -->
+        <section class="slide" id="slide2">
+            <h2>Por que Pré-processar Sinais Analíticos?</h2>
+            <div class="content-grid">
+                <div class="text-content">
+                    <p class="intro-text">Instrumentos analíticos geram <strong>dados brutos</strong> que contêm tanto <strong>informação química útil</strong> quanto <strong>ruídos e artefatos</strong>. O pré-processamento é essencial para extrair o sinal verdadeiro.</p>
+                    
+                    <div class="example-box">
+                        <h3>🎯 O Problema:</h3>
+                        <p>Imagine um espectro FTIR de uma amostra:</p>
+                        <ul>
+                            <li>📊 <strong>Sinal verdadeiro:</strong> Bandas de absorção dos compostos</li>
+                            <li>📉 <strong>Linha de base:</strong> Deriva instrumental, espalhamento</li>
+                            <li>⚡ <strong>Ruído:</strong> Flutuações aleatórias do detector</li>
+                            <li>🔄 <strong>Variações:</strong> Diferenças de concentração, caminho óptico</li>
+                        </ul>
+                        <p class="problem-statement">❌ <strong>Resultado:</strong> Análise multivariada falha sem pré-processamento adequado!</p>
+                    </div>
+
+                    <div class="highlight-box">
+                        <h4>✅ Solução: Pipeline de Pré-processamento</h4>
+                        <p>Aplicar transformações sequenciais para <strong>remover artefatos</strong> e <strong>normalizar dados</strong>, preservando a informação química relevante.</p>
+                    </div>
+
+                    <div class="formula-box">
+                        <h4>📋 Etapas Típicas:</h4>
+                        <ol>
+                            <li><strong>Correção de linha de base</strong></li>
+                            <li><strong>Suavização (redução de ruído)</strong></li>
+                            <li><strong>Normalização/Padronização</strong></li>
+                            <li><strong>Derivação (opcional)</strong></li>
+                            <li><strong>Transformações especializadas</strong></li>
+                        </ol>
+                    </div>
+
+                    <div class="warning-box">
+                        <h4>⚠️ Princípio Fundamental:</h4>
+                        <p>"Garbage in, garbage out" - Dados mal pré-processados levam a modelos ruins, não importa quão sofisticado seja o algoritmo!</p>
+                    </div>
+                </div>
+                <div class="visual-content">
+                    <canvas id="preprocessingChart"></canvas>
+                    <p class="caption">Efeito do pré-processamento em espectro NIR</p>
+                    
+                    <div class="impact-stats">
+                        <h4>📊 Impacto do Pré-processamento:</h4>
+                        <div class="stat-boxes">
+                            <div class="stat-box-small">
+                                <div class="stat-value">↑70%</div>
+                                <div class="stat-label">Acurácia de modelos</div>
+                            </div>
+                            <div class="stat-box-small">
+                                <div class="stat-value">↓85%</div>
+                                <div class="stat-label">Ruído espectral</div>
+                            </div>
+                            <div class="stat-box-small">
+                                <div class="stat-value">↑95%</div>
+                                <div class="stat-label">Reprodutibilidade</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 3: Técnicas Cromatográficas -->
+        <section class="slide" id="slide3">
+            <h2>Pré-processamento em Cromatografia</h2>
+            <h3 class="subtitle-slide">HPLC, GC, LC-MS</h3>
+            
+            <div class="chromatography-content">
+                <div class="intro-chrom">
+                    <p class="intro-text">Cromatogramas são sinais <strong>unidimensionais no tempo</strong> (intensidade vs. tempo de retenção). Principais desafios: deriva de linha de base, ruído, picos sobrepostos.</p>
+                </div>
+
+                <div class="preprocessing-techniques">
+                    <div class="technique-section">
+                        <div class="technique-header">
+                            <div class="technique-icon">📉</div>
+                            <h3>1. Correção de Linha de Base</h3>
+                        </div>
+                        <div class="technique-content">
+                            <div class="content-columns">
+                                <div class="column-left">
+                                    <h4>Problema:</h4>
+                                    <p>Deriva da linha de base causada por:</p>
+                                    <ul>
+                                        <li>Mudanças de temperatura da coluna</li>
+                                        <li>Bleeding da coluna (GC)</li>
+                                        <li>Gradiente de eluição (HPLC)</li>
+                                        <li>Contaminação do detector</li>
+                                    </ul>
+
+                                    <h4>Métodos:</h4>
+                                    <div class="method-card-small">
+                                        <h5>a) Baseline Correction por Polinômio</h5>
+                                        <p>Ajusta polinômio (ordem 2-5) aos pontos sem picos</p>
+                                        <ul>
+                                            <li>✅ Simples e rápido</li>
+                                            <li>⚠️ Requer identificação de regiões "brancas"</li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="method-card-small">
+                                        <h5>b) Asymmetric Least Squares (ALS)</h5>
+                                        <p>Suavização assimétrica que penaliza desvios positivos</p>
+                                        <ul>
+                                            <li>✅ Não requer marcação manual</li>
+                                            <li>✅ Preserva picos</li>
+                                            <li>⚠️ Sensível a parâmetros λ (suavização) e p (assimetria)</li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="method-card-small">
+                                        <h5>c) Morfologia Matemática</h5>
+                                        <p>Operadores de erosão/dilatação</p>
+                                        <ul>
+                                            <li>✅ Robusto</li>
+                                            <li>⚠️ Requer escolha do elemento estruturante</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="column-right">
+                                    <canvas id="baselineCorrChart"></canvas>
+                                    <p class="caption">Cromatograma antes (azul) e depois (verde) da correção</p>
+                                    
+                                    <div class="code-example-box">
+                                        <h5>💻 Exemplo MATLAB:</h5>
+                                        <pre><code>% ALS Baseline Correction
+lambda = 1e5;  % suavização
+p = 0.001;     % assimetria
+[baseline, corrected] = ...
+    als_baseline(chromatogram, lambda, p);
+    
+% Visualizar
+plot(time, chromatogram, 'b');
+hold on;
+plot(time, baseline, 'r--');
+plot(time, corrected, 'g');</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="technique-section">
+                        <div class="technique-header">
+                            <div class="technique-icon">🔊</div>
+                            <h3>2. Redução de Ruído (Suavização)</h3>
+                        </div>
+                        <div class="technique-content">
+                            <div class="content-columns">
+                                <div class="column-left">
+                                    <h4>Problema:</h4>
+                                    <p>Ruído eletrônico do detector mascara picos pequenos e dificulta integração</p>
+
+                                    <h4>Métodos:</h4>
+                                    
+                                    <div class="method-card-small">
+                                        <h5>a) Média Móvel (Moving Average)</h5>
+                                        <p>Substitui cada ponto pela média dos vizinhos</p>
+                                        <div class="formula-small">
+                                            y'(i) = (1/w) Σ y(i-w/2 : i+w/2)
+                                        </div>
+                                        <ul>
+                                            <li>✅ Muito simples</li>
+                                            <li>❌ Alarga picos</li>
+                                            <li>❌ Perde resolução</li>
+                                        </ul>
+                                        <p class="recommendation">⚠️ Não recomendado para cromatografia de alta resolução</p>
+                                    </div>
+
+                                    <div class="method-card-small">
+                                        <h5>b) Savitzky-Golay</h5>
+                                        <p>Ajusta polinômio local (preserva forma dos picos)</p>
+                                        <ul>
+                                            <li>✅ Preserva largura e forma</li>
+                                            <li>✅ Pode calcular derivadas simultaneamente</li>
+                                            <li>✅ Padrão em quimiometria</li>
+                                            <li>⚠️ Ordem do polinômio e janela devem ser escolhidos</li>
+                                        </ul>
+                                        <div class="params-guide">
+                                            <strong>Parâmetros típicos:</strong>
+                                            <ul>
+                                                <li>Janela: 5-21 pontos (ímpar)</li>
+                                                <li>Ordem: 2-4 (quadrático/cúbico)</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div class="method-card-small">
+                                        <h5>c) Wavelet Denoising</h5>
+                                        <p>Decomposição em wavelets, threshold nos coeficientes, reconstrução</p>
+                                        <ul>
+                                            <li>✅ Adaptativo (preserva descontinuidades)</li>
+                                            <li>✅ Excelente para picos agudos</li>
+                                            <li>⚠️ Mais complexo</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="column-right">
+                                    <canvas id="smoothingChart"></canvas>
+                                    <p class="caption">Comparação: Original (azul), Média Móvel (vermelho), Savitzky-Golay (verde)</p>
+                                    
+                                    <div class="comparison-table-small">
+                                        <h5>📊 Comparação de Métodos:</h5>
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Método</th>
+                                                    <th>Preservação de Pico</th>
+                                                    <th>Velocidade</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>Média Móvel</td>
+                                                    <td>❌ Ruim</td>
+                                                    <td>⚡⚡⚡ Muito rápida</td>
+                                                </tr>
+                                                <tr class="highlight-row">
+                                                    <td>Savitzky-Golay</td>
+                                                    <td>✅ Excelente</td>
+                                                    <td>⚡⚡ Rápida</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Wavelet</td>
+                                                    <td>✅ Ótima</td>
+                                                    <td>⚡ Média</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="code-example-box">
+                                        <h5>💻 Exemplo MATLAB:</h5>
+                                        <pre><code>% Savitzky-Golay
+windowSize = 11;  % janela
+polyOrder = 3;    % polinômio cúbico
+smoothed = sgolayfilt(chromatogram, ...
+                      polyOrder, windowSize);
+
+% Calcular 1ª derivada simultaneamente
+[b,g] = sgolay(polyOrder, windowSize);
+dx = gradient(time);
+firstDeriv = conv(chromatogram, ...
+              factorial(1)*g(:,2), 'same') ./ dx;</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="technique-section">
+                        <div class="technique-header">
+                            <div class="technique-icon">📏</div>
+                            <h3>3. Normalização</h3>
+                        </div>
+                        <div class="technique-content">
+                            <div class="content-columns">
+                                <div class="column-left">
+                                    <h4>Problema:</h4>
+                                    <p>Variações de concentração, volume de injeção, resposta do detector entre corridas</p>
+
+                                    <h4>Métodos:</h4>
+                                    
+                                    <div class="method-card-small">
+                                        <h5>a) Normalização por Área Total</h5>
+                                        <p>Divide cada ponto pela área total do cromatograma</p>
+                                        <div class="formula-small">
+                                            y'(i) = y(i) / Σ|y(j)|
+                                        </div>
+                                        <ul>
+                                            <li>✅ Remove efeito de diluição</li>
+                                            <li>⚠️ Assume que composição total é constante</li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="method-card-small">
+                                        <h5>b) Padrão Interno</h5>
+                                        <p>Normaliza pela área de um composto adicionado em concentração fixa</p>
+                                        <ul>
+                                            <li>✅ Mais preciso</li>
+                                            <li>✅ Compensa variações de injeção</li>
+                                            <li>⚠️ Requer adicionar padrão</li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="method-card-small">
+                                        <h5>c) Normalização por Máximo</h5>
+                                        <p>Divide pelo valor máximo</p>
+                                        <ul>
+                                            <li>✅ Simples</li>
+                                            <li>⚠️ Sensível a outliers</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="column-right">
+                                    <canvas id="normalizationChart"></canvas>
+                                    <p class="caption">Efeito da normalização em 3 corridas com diferentes volumes de injeção</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="technique-section">
+                        <div class="technique-header">
+                            <div class="technique-icon">🔄</div>
+                            <h3>4. Alinhamento de Picos</h3>
+                        </div>
+                        <div class="technique-content">
+                            <div class="content-columns">
+                                <div class="column-left">
+                                    <h4>Problema:</h4>
+                                    <p>Pequenas variações no tempo de retenção entre corridas devido a:</p>
+                                    <ul>
+                                        <li>Flutuações de temperatura</li>
+                                        <li>Variações de fluxo</li>
+                                        <li>Envelhecimento da coluna</li>
+                                    </ul>
+
+                                    <h4>Métodos:</h4>
+                                    
+                                    <div class="method-card-small">
+                                        <h5>a) Correlation Optimized Warping (COW)</h5>
+                                        <p>Divide cromatogramas em segmentos e alinha cada um</p>
+                                        <ul>
+                                            <li>✅ Muito usado em metabolômica</li>
+                                            <li>✅ Corrige desvios não-lineares</li>
+                                            <li>⚠️ Requer escolha de segmentos</li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="method-card-small">
+                                        <h5>b) Dynamic Time Warping (DTW)</h5>
+                                        <p>Encontra correspondência ótima ponto-a-ponto</p>
+                                        <ul>
+                                            <li>✅ Flexível</li>
+                                            <li>⚠️ Computacionalmente intensivo</li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="method-card-small">
+                                        <h5>c) Alinhamento por Picos de Referência</h5>
+                                        <p>Identifica picos principais e aplica shift linear/polinomial</p>
+                                        <ul>
+                                            <li>✅ Rápido</li>
+                                            <li>⚠️ Assume desvio constante</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="column-right">
+                                    <canvas id="alignmentChart"></canvas>
+                                    <p class="caption">Alinhamento de picos: Antes (linhas tracejadas) e Depois (linhas sólidas)</p>
+                                    
+                                    <div class="practical-tip">
+                                        <h5>💡 Dica Prática:</h5>
+                                        <p>Para análises de rotina, use padrão interno e controle rigoroso de temperatura. O alinhamento computacional é último recurso!</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="technique-section">
+                        <div class="technique-header">
+                            <div class="technique-icon">📊</div>
+                            <h3>5. Deconvolução de Picos</h3>
+                        </div>
+                        <div class="technique-content">
+                            <div class="content-columns">
+                                <div class="column-left">
+                                    <h4>Problema:</h4>
+                                    <p>Picos sobrepostos que não podem ser separados cromatograficamente</p>
+
+                                    <h4>Métodos:</h4>
+                                    
+                                    <div class="method-card-small">
+                                        <h5>a) Ajuste Gaussiano/Lorentziano</h5>
+                                        <p>Modela cada pico como uma função matemática</p>
+                                        <div class="formula-small">
+                                            y = Σ A_i × exp[-(t-t_i)²/(2σ_i²)]
+                                        </div>
+                                        <ul>
+                                            <li>✅ Quantifica cada componente</li>
+                                            <li>⚠️ Requer estimativa inicial</li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="method-card-small">
+                                        <h5>b) MCR-ALS (Multivariate Curve Resolution)</h5>
+                                        <p>Usa múltiplos cromatogramas para resolver sobreposições</p>
+                                        <ul>
+                                            <li>✅ Não assume forma de pico</li>
+                                            <li>✅ Recupera perfis puros</li>
+                                            <li>⚠️ Requer vários cromatogramas</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="column-right">
+                                    <canvas id="deconvolutionChart"></canvas>
+                                    <p class="caption">Deconvolução de 3 picos sobrepostos (vermelho) em componentes individuais (linhas tracejadas)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="workflow-summary">
+                    <h3>🔄 Fluxo Recomendado para Cromatografia:</h3>
+                    <div class="workflow-diagram">
+                        <div class="workflow-step-full">
+                            <div class="step-num-full">1</div>
+                            <strong>Correção de Baseline</strong>
+                            <p>ALS ou morfologia matemática</p>
+                        </div>
+                        <div class="workflow-arrow-full">→</div>
+                        <div class="workflow-step-full">
+                            <div class="step-num-full">2</div>
+                            <strong>Suavização</strong>
+                            <p>Savitzky-Golay (ordem 2-3, janela 7-15)</p>
+                        </div>
+                        <div class="workflow-arrow-full">→</div>
+                        <div class="workflow-step-full">
+                            <div class="step-num-full">3</div>
+                            <strong>Alinhamento</strong>
+                            <p>COW se necessário</p>
+                        </div>
+                        <div class="workflow-arrow-full">→</div>
+                        <div class="workflow-step-full">
+                            <div class="step-num-full">4</div>
+                            <strong>Normalização</strong>
+                            <p>Padrão interno ou área total</p>
+                        </div>
+                        <div class="workflow-arrow-full">→</div>
+                        <div class="workflow-step-full">
+                            <div class="step-num-full">5</div>
+                            <strong>Análise</strong>
+                            <p>PCA, PLS, classificação...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 4: Técnicas Espectrais -->
+        <section class="slide" id="slide4">
+            <h2>Pré-processamento em Espectroscopia</h2>
+            <h3 class="subtitle-slide">FTIR, NIR, Raman, UV-Vis</h3>
+            
+            <div class="spectroscopy-content">
+                <div class="intro-spec">
+                    <p class="intro-text">Espectros são sinais <strong>multidimensionais</strong> (intensidade vs. comprimento de onda/número de onda). Desafios únicos: espalhamento de luz, variações de caminho óptico, efeitos multiplicativos e aditivos.</p>
+                </div>
+
+                <div class="spectral-techniques">
+                    <div class="spectral-section">
+                        <div class="section-header-spec">
+                            <div class="spec-icon">📐</div>
+                            <h3>1. Correções de Espalhamento (Scattering)</h3>
+                        </div>
+                        <div class="section-content-spec">
+                            <div class="problem-explanation">
+                                <h4>⚠️ Problema:</h4>
+                                <p>Espalhamento de luz (especialmente em NIR/Raman) causado por:</p>
+                                <ul>
+                                    <li>Tamanho de partícula variável (pós)</li>
+                                    <li>Heterogeneidade da amostra</li>
+                                    <li>Diferenças de empacotamento</li>
+                                </ul>
+                                <p class="impact">Resulta em deslocamento de baseline e inclinação espectral</p>
+                            </div>
+
+                            <div class="methods-grid-spec">
+                                <div class="method-box-spec">
+                                    <h4>MSC (Multiplicative Scatter Correction)</h4>
+                                    <div class="method-details">
+                                        <p><strong>Princípio:</strong> Remove efeitos multiplicativos e aditivos de espalhamento</p>
+                                        
+                                        <div class="algorithm-steps">
+                                            <p><strong>Algoritmo:</strong></p>
+                                            <ol>
+                                                <li>Calcula espectro médio (referência)</li>
+                                                <li>Para cada espectro, faz regressão linear vs. referência</li>
+                                                <li>Corrige: X_corrigido = (X - b) / a</li>
+                                            </ol>
+                                        </div>
+
+                                        <div class="advantages-list">
+                                            <strong>✅ Vantagens:</strong>
+                                            <ul>
+                                                <li>Remove variabilidade física</li>
+                                                <li>Preserva informação química</li>
+                                                <li>Muito usado em NIR</li>
+                                            </ul>
+                                        </div>
+
+                                        <div class="limitations-list">
+                                            <strong>⚠️ Limitações:</strong>
+                                            <ul>
+                                                <li>Assume espalhamento linear</li>
+                                                <li>Pode remover informação útil em alguns casos</li>
+                                            </ul>
+                                        </div>
+
+                                        <div class="code-mini">
+                                            <strong>💻 MATLAB:</strong>
+                                            <pre><code>meanSpec = mean(spectra);
+for i = 1:n
+    p = polyfit(meanSpec', spectra(i,:)', 1);
+    spectra_msc(i,:) = (spectra(i,:) - p(2)) / p(1);
+end</code></pre>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="method-box-spec">
+                                    <h4>SNV (Standard Normal Variate)</h4>
+                                    <div class="method-details">
+                                        <p><strong>Princípio:</strong> Centra e escala cada espectro individualmente</p>
+                                        
+                                        <div class="formula-display-spec">
+                                            X_SNV = (X - X̄) / σ_X
+                                        </div>
+
+                                        <div class="advantages-list">
+                                            <strong>✅ Vantagens:</strong>
+                                            <ul>
+                                                <li>Muito simples</li>
+                                                <li>Não requer espectro de referência</li>
+                                                <li>Remove variações de intensidade</li>
+                                            </ul>
+                                        </div>
+
+                                        <div class="limitations-list">
+                                            <strong>⚠️ Limitações:</strong>
+                                            <ul>
+                                                <li>Sensível a outliers</li>
+                                                <li>Não corrige inclinação de baseline</li>
+                                            </ul>
+                                        </div>
+
+                                        <div class="code-mini">
+                                            <strong>💻 MATLAB:</strong>
+                                            <pre><code>spectra_snv = (spectra - mean(spectra,2)) ./ ...
+              std(spectra,0,2);</code></pre>
+                                        </div>
+
+                                        <div class="comparison-note">
+                                            <strong>📊 MSC vs. SNV:</strong>
+                                            <p>MSC é geralmente superior para amostras sólidas heterogêneas. SNV é mais rápido e independente de referência.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="method-box-spec">
+                                    <h4>EMSC (Extended MSC)</h4>
+                                    <div class="method-details">
+                                        <p><strong>Princípio:</strong> Extensão do MSC que modela espalhamento não-linear</p>
+                                        
+                                        <p>Inclui termos polinomiais adicionais para capturar curvatura de baseline</p>
+
+                                        <div class="advantages-list">
+                                            <strong>✅ Vantagens:</strong>
